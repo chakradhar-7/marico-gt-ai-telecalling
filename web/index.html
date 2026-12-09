@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GT Sales Agent: AI telecalling prototype</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script>
+    /* Apply the saved theme (or the system's) before the page draws, so it never flashes the wrong one. */
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) { /* storage blocked */ }
+      if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">A</div>
+    <div><strong>GT Sales Agent</strong><span>AI telecalling for General Trade · synthetic data</span></div>
+  </div>
+  <nav id="tabs" aria-label="Sections">
+    <button data-tab="console" class="active">Call console</button>
+    <button data-tab="plan">Today's call plan</button>
+    <button data-tab="backoffice">Back office<span id="bo-count" class="tab-count hidden"></span></button>
+  </nav>
+  <div id="health" class="health"></div>
+  <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"></button>
+</header>
+<div id="banner" class="banner hidden" role="alert"></div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-box"><button class="modal-close" aria-label="Close">×</button><div id="modal-body"></div></div>
+</div>
+
+<main>
+  <!-- ============================== CALL CONSOLE ============================== -->
+  <section id="tab-console" class="tab active">
+    <div class="console">
+      <aside class="col">
+        <div class="panel">
+          <div class="panel-head"><h2>Retailers</h2><span id="retailer-count" class="muted small"></span></div>
+          <input id="retailer-search" type="search" placeholder="Search name, city, language, ID">
+          <div id="retailer-filters" class="chips"></div>
+          <div id="retailer-list" class="retailer-list"></div>
+        </div>
+      </aside>
+
+      <section class="col">
+        <div class="panel phone">
+          <div class="phone-head">
+            <div class="who">
+              <div id="call-avatar" class="avatar lg">?</div>
+              <div>
+                <div id="call-title" class="call-title">Select a retailer</div>
+                <div id="call-sub" class="muted small">Pick a store on the left, or start from today's call plan.</div>
+              </div>
+            </div>
+            <div class="call-meta">
+              <span id="call-timer" class="timer hidden">00:00</span>
+              <div id="call-status" class="call-status idle"><span class="dot"></span><span class="label">Idle</span></div>
+            </div>
+          </div>
+          <div id="profile" class="profile"></div>
+          <div id="script-note" class="script-note hidden"></div>
+          <div id="transcript" class="transcript" aria-live="polite"></div>
+          <div id="quick-replies" class="quick-replies hidden"></div>
+          <div class="composer">
+            <button id="btn-call" class="go call-btn" disabled>Start call</button>
+            <button id="btn-chat" class="call-btn chat-btn" disabled title="Asha and the retailer exchange typed messages, WhatsApp-style, with no voice">Text chat</button>
+            <button id="btn-mic" class="mic-btn hidden" disabled title="Speak as the retailer (Space)" aria-label="Speak"></button>
+            <input id="say-input" class="hidden" type="text" placeholder="Type what the retailer says, or use the mic" disabled>
+            <button id="btn-send" class="primary send-btn hidden" disabled>Send</button>
+            <button id="btn-hangup" class="danger hidden" disabled>Hang up</button>
+            <button id="btn-settings" class="ghost settings-btn" type="button" title="Voice and test settings" aria-label="Voice and test settings" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+          </div>
+          <div id="listen-hint" class="listen-hint hidden">Listening… pause to send, or click the mic to stop.</div>
+          <button id="btn-sound" class="sound-blocked hidden" type="button">🔇 The browser blocked Asha's voice. Click to hear her.</button>
+          <div id="voice-panel" class="voice-opts hidden">
+            <label class="sel">Voice
+              <select id="opt-engine">
+                <option value="sarvam">Sarvam (Indian voices)</option>
+                <option value="browser">Browser built-in</option>
+              </select>
+            </label>
+            <label class="sel">Mic language
+              <select id="opt-stt">
+                <option value="auto">Auto-detect</option>
+                <option value="hi-IN">Hindi</option><option value="en-IN">English (India)</option>
+                <option value="mr-IN">Marathi</option><option value="gu-IN">Gujarati</option>
+                <option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option>
+                <option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option>
+                <option value="bn-IN">Bengali</option><option value="or-IN">Odia</option>
+              </select>
+            </label>
+            <label class="toggle"><input type="checkbox" id="opt-tts" checked> Speak replies</label>
+            <label class="toggle" title="Start listening automatically after Asha finishes speaking"><input type="checkbox" id="opt-auto"> Hands-free</label>
+            <label class="toggle" title="Send the next reply as if the phone line were poor (low speech-recognition confidence)"><input type="checkbox" id="opt-lowasr"> Poor line (next reply)</label>
+            <button id="btn-test-sound" class="sm" type="button" title="Play a short line to check your speakers">🔊 Test sound</button>
+            <span class="kbd"><kbd>Space</kbd> talk · <kbd>Enter</kbd> send</span>
+            <span id="voice-support" class="muted"></span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="col">
+        <div class="panel workspace">
+          <div class="panel-head"><h2>Agent workspace</h2><div id="ws-status" class="ws-status"></div></div>
+          <div id="ws-metrics" class="metrics-line"></div>
+          <div id="ws-tabs" class="seg" role="tablist">
+            <button data-ws="order" class="active" role="tab">Order</button>
+            <button data-ws="actions" role="tab">Actions <span class="n" id="ws-n-actions"></span></button>
+            <button data-ws="briefing" role="tab">Briefing <span class="n" id="ws-n-briefing">🔒</span></button>
+            <button data-ws="followups" role="tab">Follow-ups <span class="n" id="ws-n-followups"></span></button>
+          </div>
+          <div class="ws-panes">
+            <div class="ws-pane active" data-pane="order">
+              <div id="ws-stepper" class="stepper"></div>
+              <div id="ws-cart"></div>
+              <div id="ws-order"></div>
+            </div>
+            <div class="ws-pane" data-pane="actions"><div id="ws-events" class="timeline"></div></div>
+            <div class="ws-pane" data-pane="briefing"><div id="ws-briefing"></div></div>
+            <div class="ws-pane" data-pane="followups"><div id="ws-output"></div></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================== CALL PLAN ============================== -->
+  <section id="tab-plan" class="tab">
+    <div class="panel">
+      <div class="row-between"><h2>Today's call plan <span id="plan-date" class="muted"></span></h2></div>
+      <p class="muted lead">Who to call today, when, and why. Ranked by expected order value.</p>
+      <div id="plan-summary" class="tiles"></div>
+      <div id="plan-windows" class="windows"></div>
+      <div class="toolbar">
+        <input id="plan-search" type="search" placeholder="Filter by name, city, language, product">
+        <div id="plan-langs" class="chips"></div>
+      </div>
+      <div id="plan-table" class="table-wrap"></div>
+      <div class="two-col">
+        <div><h3>Not due today</h3><div id="plan-notdue" class="table-wrap"></div></div>
+        <div><h3>Not called by the AI today</h3><div id="plan-suppressed"></div></div>
+      </div>
+      <p id="plan-retry" class="muted small"></p>
+    </div>
+  </section>
+
+  <!-- ============================== BACK OFFICE ============================== -->
+  <section id="tab-backoffice" class="tab">
+    <div class="panel">
+      <div class="row-between">
+        <h2>Back office</h2>
+        <div style="display:flex;gap:8px">
+          <button id="btn-refresh-bo">Refresh</button>
+          <button id="btn-reset" class="danger-outline" title="Delete orders, reservations and tasks; restore snapshot stock">Reset demo data</button>
+        </div>
+      </div>
+      <p class="muted lead">What the calls produce for distributors and the sales team. Click a call to read it.</p>
+      <div id="bo-tiles" class="tiles"></div>
+      <div id="bo"></div>
+    </div>
+  </section>
+
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Python 3.10+ (developed on 3.12)
+anthropic>=2.18,<3
+google-genai>=3.8        # optional: Gemini as the agent's model
+fastapi>=0.165
+uvicorn>=0.56
+openpyxl>=3.1
+pydantic>=2.14
+# tests
+pytest>=9.2
+httpx>=0.29
+# optional: browser smoke test (tests/ui_smoke.py), then: python -m playwright install chromium
+playwright>=1.65
