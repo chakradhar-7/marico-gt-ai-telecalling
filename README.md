@@ -24,7 +24,7 @@ Everything runs on Sarvam AI with a single key, `SARVAM_API_KEY` in `.env`, from
 
 | Part | Sarvam model | Cost (list price) |
 |---|---|---|
-| Agent's language model | **Sarvam-105B** (`sarvam-105b`, tool calling, low reasoning effort), with `sarvam-105b-conversations` as the fallback | ₹10 per million input tokens, ₹0.25 cached, ₹25 output (introductory price until the end of 2026). About ₹0.25 per call, because most of the prompt is cached. |
+| Agent's language model | **Sarvam-105B** (`sarvam-105b`, tool calling, low reasoning effort), with `sarvam-105b-conversations` as the fallback | ₹10 per million input tokens, ₹0.25 cached, ₹25 output (introductory price until the end of 2026). About ₹0.14 per call measured in the scenario run, because most of the prompt is cached. |
 | Speech-to-text | **Saaras v4**, code-mixed mode, language detected automatically | ₹0.49 per minute of retailer speech |
 | Voice | **Bulbul v3**, speaker Priya | ₹3 per 1,000 characters spoken |
 
