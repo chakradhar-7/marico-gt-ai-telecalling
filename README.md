@@ -1,5 +1,7 @@
 # AI-powered General Trade telecalling: working prototype
 
+By **Kotha Chakradhar**
+
 An AI sales agent ("Asha") that calls a General Trade retailer, confirms who it is talking to, works out what is running low, recommends products from the retailer's own purchase history, checks distributor stock, captures the order in the retailer's language, reads it back, gets explicit confirmation and sends a structured order to a (mock) distributor order-management system. It handles objections, complaints, callbacks, do-not-call requests and hand-offs to a human.
 
 The full solution write-up (architecture, business logic, impact, roadmap) is in [docs/SOLUTION.md](docs/SOLUTION.md). The slides are in [presentations/](presentations/): the [solution presentation](presentations/Solution_Presentation.pdf) (architecture, technology stack, integrations) and the [scalability approach](presentations/Scalability_Approach.pdf).
