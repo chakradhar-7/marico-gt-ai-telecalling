@@ -2,7 +2,7 @@
 
 An AI sales agent ("Asha") that calls a General Trade retailer, confirms who it is talking to, works out what is running low, recommends products from the retailer's own purchase history, checks distributor stock, captures the order in the retailer's language, reads it back, gets explicit confirmation and sends a structured order to a (mock) distributor order-management system. It handles objections, complaints, callbacks, do-not-call requests and hand-offs to a human.
 
-The full solution write-up (architecture, business logic, impact, roadmap) is in [docs/SOLUTION.md](docs/SOLUTION.md).
+The full solution write-up (architecture, business logic, impact, roadmap) is in [docs/SOLUTION.md](docs/SOLUTION.md). The slides are in [presentations/](presentations/): the [solution presentation](presentations/Solution_Presentation.pdf) (architecture, technology stack, integrations) and the [scalability approach](presentations/Scalability_Approach.pdf).
 
 All data is the synthetic workbook supplied with the challenge. No real phone calls are made: the "call" runs in the browser, using its microphone and speaker or a typed chat.
 
@@ -119,4 +119,5 @@ tests/              unit tests, agent-loop tests, browser smoke test
 data/               the synthetic workbook supplied with the challenge
 outputs/            orders, mock order inbox, ops database, reports (created at run time;
                     the latest scenario report is kept in the repository)
+presentations/      the solution presentation and the scalability approach (PDF)
 ```

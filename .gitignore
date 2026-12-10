@@ -18,5 +18,5 @@ outputs/scenario_runs/20261210-003620/*
 !outputs/scenario_runs/20261210-003620/report.md
 *.sqlite3
 
-# slide decks: submitted separately
-submission/
+# the script that builds the slide PDFs stays local
+presentations/build_slides.py
