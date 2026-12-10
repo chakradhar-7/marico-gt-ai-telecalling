@@ -95,29 +95,38 @@ python -m analysis.impact_model            # writes outputs/impact_model.md and 
 
 It computes baselines from the workbook, plus the load, unit cost and commercial levers at 5 lakh calls a day. Every assumption is listed in one dictionary at the top of the file.
 
-## Layout
+## Repository layout
 
-```
-app/
-  config.py         settings from environment variables and .env; provider choice
-  data_store.py     workbook loader, typed records, data-quality report
-  recommender.py    replenishment and cross-sell rules (deterministic, explainable)
-  planner.py        who to call today, when, and why
-  catalog.py        product search over colloquial names, Hindi script and pack sizes
-  inventory.py      live stock = snapshot - reservations
-  order_engine.py   order draft and guardrails, placement, structured order record
-  oms.py            mock distributor order system (validation, idempotency)
-  ops_store.py      SQLite: calls, orders, stock reservations, follow-up tasks
-  agent/            prompt, tools, language detection, the call session (tool loop),
-                    model clients: Sarvam (sarvam_llm.py); optional Claude and Gemini
-  speech.py         Sarvam speech-to-text and text-to-speech
-  server.py         FastAPI: REST API, mock order endpoint, serves the console
-web/                console (HTML/CSS/JS; Sarvam or browser speech)
-sim/                simulated-retailer scenario runner
-analysis/           impact and scale model
-tests/              unit tests, agent-loop tests, browser smoke test
-data/               the synthetic workbook supplied with the challenge
-outputs/            orders, mock order inbox, ops database, reports (created at run time;
-                    the latest scenario report is kept in the repository)
-presentations/      the solution presentation and the scalability approach (PDF)
-```
+| Folder | What it holds |
+|---|---|
+| [`app/`](app/) | The server and the business logic: data loading, call planning, recommendations, stock, order rules and the mock distributor order system |
+| [`app/agent/`](app/agent/) | Asha, the AI agent: her instructions, her 13 tools, the conversation loop and the model connection |
+| [`web/`](web/) | The browser console: call console, today's call plan and back office (HTML, CSS and JavaScript, no build step) |
+| [`sim/`](sim/) | The scenario runner: a simulated retailer goes through 21 scripted situations and every call is checked |
+| [`tests/`](tests/) | 62 unit tests (no API calls) and a browser end-to-end test |
+| [`analysis/`](analysis/) | The impact and scale model behind the load and cost figures |
+| [`data/`](data/) | The synthetic workbook supplied with the challenge |
+| [`docs/`](docs/) | The full solution write-up |
+| [`presentations/`](presentations/) | The solution presentation and the scalability approach (PDF) |
+| [`outputs/`](outputs/) | Created at run time: orders, the operations database and reports. Only the latest scenario report is kept in the repository |
+
+### Main files in `app/`
+
+| File | Role |
+|---|---|
+| `config.py` | Settings from environment variables and `.env` |
+| `data_store.py` | Loads and validates the workbook; the data-quality report |
+| `planner.py` | Who to call today, in which window, and why |
+| `recommender.py` | Replenishment and cross-sell rules, each suggestion with a reason |
+| `catalog.py` | Product search across colloquial names, Hindi script and pack sizes |
+| `inventory.py` | Live stock: the distributor's snapshot minus reservations |
+| `order_engine.py` | The cart and its guardrails, the read-back, placing the order, the structured order record |
+| `oms.py` | Mock distributor order system: validation and de-duplication |
+| `ops_store.py` | SQLite store for calls, orders, stock reservations and follow-up tasks |
+| `speech.py` | Sarvam speech-to-text and text-to-speech |
+| `server.py` | FastAPI: the REST API, the mock order endpoint and the console |
+| `agent/prompts.py` | Asha's instructions and the per-call context (retailer, language, voice or chat) |
+| `agent/tools.py` | The 13 tools she can call |
+| `agent/session.py` | One call or chat: the conversation loop, the identity check and the call record |
+| `agent/language.py` | Detects the language of each message |
+| `agent/sarvam_llm.py` | The connection to Sarvam-105B |
