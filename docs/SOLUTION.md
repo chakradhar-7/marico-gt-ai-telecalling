@@ -19,7 +19,7 @@ Three design choices shape the solution:
 | Prototype | Runs entirely on Sarvam AI with one key: Sarvam-105B as the agent's language model (13 tools), Saaras speech-to-text and Bulbul voice. Plus the recommendation engine, call planner, mock distributor order system and back office |
 | Languages | Opens in the retailer's preferred language (10 in the data) and follows the retailer when they switch |
 | Tests | 62 automated tests and a browser end-to-end test pass. Live, with Sarvam-105B as the agent and simulated retailers: all 21 scenarios pass in one run of the final code, at ₹0.14 of model cost per call on average (§1.3). |
-| Scale (5 lakh calls/day) | About 5,000 concurrent conversations at the evening peak; about ₹7 per connected call (₹18 per order) on Sarvam, against ₹21 (₹60 per order) for a human telecaller (§2.6, §4) |
+| Scale (5 lakh calls/day) | About 5,000 concurrent conversations at the evening peak; about ₹6–7 per connected call (₹15–18 per order) on Sarvam, against ₹21 (₹60 per order) for a human telecaller (§2.6, §4) |
 
 ---
 
@@ -313,7 +313,7 @@ Market information the retailer volunteers, such as competitor promotions, price
 | **Order conversion** | Called at the reorder point, opened with what has actually run out, with a quantity suggestion if they are unsure | 35% → 40% (+5 pp) | Orders ÷ connected calls, A/B against human telecallers |
 | **Average order value** | Every due SKU prompted (not just the one the retailer remembers), plus one cross-sell per call | ₹5,946 → ₹6,374 (+7%) | AOV by `line_source`: shows how much came from prompts and cross-sell |
 | **Assortment penetration** | One targeted new-listing suggestion per call, with a small trial quantity | 50% → 55% of the 20 SKUs per retailer in six months | New SKUs listed per retailer per month; repeat rate of trial SKUs |
-| **Cost per order** | Lower cost per connected call, higher conversion | ₹60 (human) → ₹18 (AI on Sarvam) | Fully loaded cost ÷ orders |
+| **Cost per order** | Lower cost per connected call, higher conversion | ₹60 (human) → ₹15–18 (AI on Sarvam) | Fully loaded cost ÷ orders |
 
 \* *Modelled effects are planning assumptions, not results. They are listed in `ASSUMPTIONS` at the top of `analysis/impact_model.py`, and each is meant to be replaced by a pilot measurement. Baselines (typical order value, assortment, cycle, windows) come from the synthetic data.*
 
@@ -326,6 +326,8 @@ Market information the retailer volunteers, such as competitor promotions, price
 | AI agent, Claude Opus 5.5 | ₹9.10 | ₹5.20 | ₹1.67 | **₹15.97** | **₹40** | ₹80 lakh |
 | AI agent, Claude Sonnet 5.5 | ₹4.55 | ₹5.20 | ₹1.67 | **₹11.42** | **₹29** | ₹57 lakh |
 | AI agent, Claude Haiku 5.5 | ₹0.28 | ₹5.20 | ₹1.67 | **₹7.15** | **₹18** | ₹36 lakh |
+
+At list prices the AI call costs ₹7.02. Volume pricing on telephony and speech (Sarvam publishes lower volume tiers) brings voice and infrastructure to about ₹4.20, so the planning range is **₹6–7 per connected call (₹15–18 per order, ₹30–35 lakh a day at 5 lakh calls)**.
 
 How the figures are built:
 
