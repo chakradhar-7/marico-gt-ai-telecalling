@@ -60,12 +60,12 @@ Three design choices shape the solution:
   - **Sarvam adapter tests** run against a scripted HTTP transport. They cover the tool-call format in both directions, fallback between models, rate limits, a bad key or exhausted credits, and unreadable tool arguments.
   - **Speech endpoint tests** use a stand-in for Sarvam.
 - **Browser end-to-end test (passing)**. Headless Chrome runs a full call in the console, from dial to order. It checks that the do-not-call retailer cannot be dialled, that the order card, progress steps and inline actions appear, that call transcripts open from the back office, that a text chat opens without a spoken greeting or voice and is logged as a chat, and that no JavaScript errors occur. It takes screenshots of every tab.
-- **Live voice test (passing, 9 Dec 2026, all on Sarvam)**. A real server in Chrome, with a simulated microphone playing a recorded Hindi retailer line:
+- **Live voice test (passing, all on Sarvam)**. A real server in Chrome, with a simulated microphone playing a recorded Hindi retailer line:
   - Recording stops by itself 1.2 s after the speaker pauses.
   - Sarvam transcribed the line in 1.4 s, almost word for word ("Anand Store" for "Anand Stores").
   - Asha's reply, on Sarvam-105B, followed 2.9 s later and Sarvam spoke it. After the opening and this turn the call had used 3 model requests, 86% of the input came from the cache, and the model cost was ₹0.07.
 - **Live scenario evaluation (21/21 pass in one run)**. A second model plays the retailer from each scenario's script while the real agent handles the call, and each run is checked automatically. Examples: no order without a read-back, boxes never converted, a complaint ticket raised, and Asha saying she is an AI in her first line. Both Asha and the simulated retailer ran on Sarvam-105B.
-  - **Final run (10 Dec 2026, [`outputs/scenario_runs/20261210-003620/`](../outputs/scenario_runs/20261210-003620/report.md)): 21/21** on the final code, in one run, after the last prompt changes (no time limit on calls, a rule for ambiguous pack names, the text-chat channel). The code before those changes also scored 21/21, on 9 Dec.
+  - **Final run ([report](../outputs/scenario_report.md)): 21/21** on the final code, in one run, after the last prompt changes (no time limit on calls, a rule for ambiguous pack names, the text-chat channel). The code before those changes also scored 21/21.
   - **Cost:** ₹3.02 of agent model cost for the 21 calls, ₹0.14 a call on average (₹0.03 to ₹0.22). The impact model's estimate is ₹0.15 (§4.2). About 10 model requests per call; 96% of input tokens were served from Sarvam's prompt cache.
   - **Latency:** the median scenario's typical turn took 1.7 s, and all 215 model requests succeeded at the first attempt (the slowest took 3.6 s). Turns that run several tools take longer: the slowest scenario's typical turn took 8.2 s. The agent and the simulator share one key and Sarvam's limit of 60 requests a minute; production needs dedicated capacity and streaming (§2.6).
   - **Two earlier runs scored 19/21.** The failures found three real gaps, now fixed in code:
@@ -391,7 +391,7 @@ The workbook was checked on load. The full list is available from `GET /api/data
 
 ## Appendix B: Scenario coverage
 
-| ID | Scenario | Demo retailer | Surprise | Result, 10 Dec run (Sarvam-105B) |
+| ID | Scenario | Demo retailer | Surprise | Result, final run (Sarvam-105B) |
 |---|---|---|---|---|
 | BRIEF | Brief's sample call (Parachute + Saffola Gold) | R039 Anand Stores, Patna (Hindi) | | Pass |
 | CS01 | Interested retailer | R064 Mahalaxmi Agency, Indore | | Pass |

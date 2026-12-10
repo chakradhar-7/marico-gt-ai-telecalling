@@ -11,11 +11,7 @@ __pycache__/
 
 # run-time output, except the scenario report the docs link to
 outputs/*
-!outputs/scenario_runs/
-outputs/scenario_runs/*
-!outputs/scenario_runs/20261210-003620/
-outputs/scenario_runs/20261210-003620/*
-!outputs/scenario_runs/20261210-003620/report.md
+!outputs/scenario_report.md
 *.sqlite3
 
 # the script that builds the slide PDFs stays local

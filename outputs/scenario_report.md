@@ -1,6 +1,6 @@
 # Scenario run: 21/21 passed
 
-Agent model: `sarvam-105b` | run at 2026-12-10 00:43
+Agent model: `sarvam-105b`
 
 | Scenario | Retailer | Result | Outcome | Turns | Median turn latency | Agent cost | Simulator cost |
 |---|---|---|---|---|---|---|---|
