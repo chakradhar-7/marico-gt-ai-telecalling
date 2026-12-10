@@ -201,7 +201,7 @@ The evening window drives capacity: 40% of retailers in the data prefer 17:00–
 | Briefings | Call plans and briefings computed in a nightly batch, so the call path only reads them |
 | Stock | A reservation service per distributor, with expiry of unconfirmed holds and a sync from DMS stock at least daily |
 | Model access | A gateway with per-market rate limits, retries and fallbacks; a cached static prompt (about 4,700 tokens) so most of each request is a cache read. The evening peak needs about 360 model requests a second (21,600 a minute), more than ten times Sarvam's largest published plan (2,000 a minute on Business), so production needs an Enterprise agreement with dedicated capacity |
-| Latency | Streaming end to end: partial transcripts, streamed model output, TTS starting on the first sentence. Target about 1 second from the end of the retailer's speech to the start of Asha's reply. The prototype waits for full replies. |
+| Latency | Streaming end to end: partial transcripts, streamed model output, TTS starting on the first sentence. Target about 1 second from the end of the retailer's speech to the start of Asha's reply. The prototype waits for the model's full reply, then starts speaking its first sentence while the rest of the voice is generated. |
 | Distributor integration | One adapter per DMS behind the same order schema, with an outbox and idempotent retries |
 | Human desk | A queue for escalations, complaints and orders held for review, with service levels by urgency; human agents see the transcript and cart |
 | Monitoring | Per-call metrics (connect, conversion, AOV, escalation, ASR confidence, latency), sampled transcript QA, and alerts on drift in conversion or escalation rates by market |

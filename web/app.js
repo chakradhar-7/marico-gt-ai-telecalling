@@ -749,46 +749,70 @@ function pickVoice(locale) {
   return pool.find((v) => /google|natural|neural/i.test(v.name)) || pool[0] || null;
 }
 
+/* Asha starts speaking sooner: the first sentence (at least ~40 characters) is fetched on its own and starts
+ * playing while the rest of the reply is fetched in parallel. Sarvam bills per character, so the cost is the same. */
+function speechParts(text) {
+  const sents = text.split(/(?<=[.!?।])\s+/).map((x) => x.trim()).filter(Boolean);
+  let first = "";
+  while (sents.length && first.length < 40) first = (first ? first + " " : "") + sents.shift();
+  return sents.length ? [first, sents.join(" ")] : [first || text];
+}
+
+async function fetchClip(text, locale) {
+  const res = await fetch("/api/speech/tts", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, locale }) });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.detail || res.statusText);
+  }
+  return res.blob();
+}
+
 async function speakSarvam(text, locale, idx, replay) {
   stopAudio();
   const token = speakToken;
-  let blob;
-  try {
-    const res = await fetch("/api/speech/tts", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, locale }) });
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      throw new Error(body.detail || res.statusText);
+  const parts = speechParts(text);
+  const clips = parts.map((part) => fetchClip(part, locale));
+  clips.forEach((c) => c.catch(() => {}));  // failures are handled below, in order
+  for (let i = 0; i < clips.length; i++) {
+    let blob;
+    try {
+      blob = await clips[i];
+    } catch (e) {
+      if (token !== speakToken) return;
+      if (i === 0) addSystem("Sarvam voice unavailable (" + e.message + "); using the browser voice.");
+      speakBrowser(parts.slice(i).join(" "), locale, idx, replay);
+      return;
     }
-    blob = await res.blob();
-  } catch (e) {
+    if (token !== speakToken) return;  // stopped, or a newer reply came, while the clip was fetched
+    await playClip(URL.createObjectURL(blob), idx, replay, i === clips.length - 1);
     if (token !== speakToken) return;
-    addSystem("Sarvam voice unavailable (" + e.message + "); using the browser voice.");
-    speakBrowser(text, locale, idx, replay);
-    return;
   }
-  if (token !== speakToken) return;  // stopped, or a newer reply came, while the clip was fetched
-  playClip(URL.createObjectURL(blob), idx, replay);
 }
 
-function playClip(url, idx, replay) {
-  const token = speakToken;
-  clipUrl = url;
-  const finish = () => {
-    if (token !== speakToken || state.audio !== player) return;
-    state.audio = null;
-    markSpeaking(null);
-    afterSpeak(replay);
-  };
-  player.onplaying = () => { if (token === speakToken) markSpeaking(idx); };
-  player.onended = finish;
-  player.onerror = finish;
-  player.src = url;
-  state.audio = player;
-  player.play().catch((e) => {
-    if (token !== speakToken) return;  // stopped meanwhile
-    if (e.name === "NotAllowedError") { state.audio = null; offerSound(() => playClip(url, idx, replay)); }
-    else finish();
+/* Plays one clip; resolves when it ends. Only the last clip of a reply clears the speaking mark and may start
+ * hands-free listening. */
+function playClip(url, idx, replay, last = true) {
+  return new Promise((resolve) => {
+    const token = speakToken;
+    if (clipUrl && clipUrl !== url) URL.revokeObjectURL(clipUrl);
+    clipUrl = url;
+    const finish = () => {
+      if (token !== speakToken || state.audio !== player) { resolve(); return; }
+      state.audio = null;
+      if (last) { markSpeaking(null); afterSpeak(replay); }
+      resolve();
+    };
+    player.onplaying = () => { if (token === speakToken) markSpeaking(idx); };
+    player.onended = finish;
+    player.onerror = finish;
+    player.src = url;
+    state.audio = player;
+    player.play().catch((e) => {
+      if (token !== speakToken) { resolve(); return; }  // stopped meanwhile
+      if (e.name === "NotAllowedError") { state.audio = null; offerSound(() => playClip(url, idx, replay, last).then(resolve)); }
+      else finish();
+    });
   });
 }
 
