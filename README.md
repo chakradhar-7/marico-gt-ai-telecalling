@@ -95,7 +95,7 @@ python -m analysis.impact_model            # writes outputs/impact_model.md and 
 
 It computes baselines from the workbook, plus the load, unit cost and commercial levers at 5 lakh calls a day. Every assumption is listed in one dictionary at the top of the file.
 
-## Repository layout
+## Layout
 
 | Folder | What it holds |
 |---|---|
